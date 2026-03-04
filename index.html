@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypeScript Design Patterns — Senior Engineer's Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a26;
+    --border: #2a2a3a;
+    --accent: #7c6aff;
+    --accent2: #ff6a9b;
+    --accent3: #6affd4;
+    --accent4: #ffb86a;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --code-bg: #0d0d16;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    padding: 60px 20px;
+    background: radial-gradient(ellipse 80% 50% at 50% 0%, #1a1040 0%, var(--bg) 70%);
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(circle at 20% 50%, rgba(124,106,255,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 50%, rgba(255,106,155,0.06) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .hero-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.2s forwards;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.4s forwards;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 600px;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.6s forwards;
+  }
+
+  .hero-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.8s forwards;
+  }
+
+  .nav-pill {
+    padding: 10px 22px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(124,106,255,0.08);
+  }
+
+  /* LAYOUT */
+  .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  /* SECTION */
+  .section {
+    padding: 100px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-header {
+    margin-bottom: 60px;
+  }
+
+  .section-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .section-desc {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 620px;
+  }
+
+  /* CONCEPT CARD */
+  .concept-grid {
+    display: grid;
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+
+  .concept-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .concept-card:hover { border-color: var(--accent); }
+
+  .concept-card-header {
+    padding: 24px 28px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .concept-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .concept-card-body { padding: 0 28px 24px; }
+
+  .concept-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .concept-tagline {
+    color: var(--muted);
+    font-size: 0.875rem;
+    margin-bottom: 16px;
+  }
+
+  .real-world {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: rgba(106, 255, 212, 0.05);
+    border: 1px solid rgba(106, 255, 212, 0.15);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 20px;
+    font-size: 0.875rem;
+  }
+
+  .real-world-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent3);
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 20px 0;
+  }
+
+  .code-header {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .code-dots { display: flex; gap: 6px; }
+  .code-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .code-dot:nth-child(1) { background: #ff5f57; }
+  .code-dot:nth-child(2) { background: #febc2e; }
+  .code-dot:nth-child(3) { background: #28c840; }
+
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .code-block pre {
+    padding: 24px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.75;
+    color: #c9d1d9;
+  }
+
+  /* Syntax highlighting */
+  .kw { color: #ff79c6; }      /* keywords */
+  .cls { color: #8be9fd; }     /* class names */
+  .fn { color: #50fa7b; }      /* functions */
+  .str { color: #f1fa8c; }     /* strings */
+  .num { color: #bd93f9; }     /* numbers */
+  .cmt { color: #6272a4; font-style: italic; } /* comments */
+  .typ { color: #ffb86c; }     /* types */
+  .prop { color: #e6e6fa; }    /* properties */
+  .op { color: #ff79c6; }      /* operators */
+  .dec { color: #50fa7b; }     /* decorators */
+
+  /* PATTERN GRID */
+  .pattern-group {
+    margin-bottom: 60px;
+  }
+
+  .pattern-group-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent4);
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 40px 0;
+  }
+
+  /* INSIGHT BOX */
+  .insight {
+    background: linear-gradient(135deg, rgba(124,106,255,0.08), rgba(255,106,155,0.05));
+    border: 1px solid rgba(124,106,255,0.2);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 24px 0;
+    font-size: 0.9rem;
+  }
+
+  .insight-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 8px;
+    display: block;
+    text-transform: uppercase;
+  }
+
+  /* PROJECT SECTION */
+  .project-card {
+    background: linear-gradient(135deg, var(--surface) 0%, #0f0f20 100%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    margin-bottom: 32px;
+  }
+
+  .project-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    margin-bottom: 12px;
+  }
+
+  .project-desc {
+    color: var(--muted);
+    margin-bottom: 28px;
+    max-width: 640px;
+  }
+
+  .tech-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    background: rgba(124,106,255,0.1);
+    border: 1px solid rgba(124,106,255,0.2);
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin: 4px 4px 4px 0;
+  }
+
+  /* EXERCISES */
+  .exercise-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .exercise-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent2);
+    border-radius: 3px 0 0 3px;
+  }
+
+  .exercise-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .exercise-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .exercise-desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+
+  .difficulty {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+
+  .diff-easy { background: rgba(80,250,123,0.1); color: #50fa7b; border: 1px solid rgba(80,250,123,0.2); }
+  .diff-med { background: rgba(255,184,106,0.1); color: #ffb86c; border: 1px solid rgba(255,184,106,0.2); }
+  .diff-hard { background: rgba(255,106,155,0.1); color: #ff6a9b; border: 1px solid rgba(255,106,155,0.2); }
+
+  /* HINT TOGGLE */
+  .hint-toggle {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    padding: 8px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: all 0.2s;
+  }
+
+  .hint-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+  .hint-content {
+    display: none;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-top: 10px;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .hint-content.open { display: block; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 60px 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-label">Senior Engineer's Guide</p>
+  <h1>TypeScript<br><span>Design Patterns</span></h1>
+  <p class="hero-sub">From OOP fundamentals to battle-tested patterns — taught with real-world examples by a senior engineer who's actually shipped these in production.</p>
+  <div class="hero-nav">
+    <a class="nav-pill" href="#oop">OOP Principles</a>
+    <a class="nav-pill" href="#creational">Creational</a>
+    <a class="nav-pill" href="#structural">Structural</a>
+    <a class="nav-pill" href="#behavioral">Behavioral</a>
+    <a class="nav-pill" href="#project">Project</a>
+    <a class="nav-pill" href="#exercises">Exercises</a>
+  </div>
+</section>
+
+
+<!-- ===================== OOP ===================== -->
+<section class="section" id="oop">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">01 — Foundation</span>
+      <h2 class="section-title">Object-Oriented<br>Programming</h2>
+      <p class="section-desc">The four pillars of OOP are the grammar of software design. Master these and patterns become obvious.</p>
+    </div>
+
+    <!-- ENCAPSULATION -->
+    <div class="concept-grid">
+      <div class="concept-card">
+        <div class="concept-card-header">
+          <div class="concept-icon" style="background:rgba(124,106,255,0.12);">🔒</div>
+          <div>
+            <div class="concept-name">Encapsulation</div>
+            <div class="concept-tagline">Hide what doesn't need to be seen. Expose only what matters.</div>
+          </div>
+        </div>
+        <div class="concept-card-body">
+          <div class="real-world">
+            <span class="real-world-label">Real world</span>
+            <span>A car's engine is encapsulated. You get a steering wheel, pedals, and a gear stick. You don't get access to the fuel injectors, pistons, or timing belts. That's a good API.</span>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+              <span class="code-lang">TypeScript</span>
+            </div>
+            <pre><span class="cmt">// ❌ Bad: Everything is public. Anyone can mess with balance directly.</span>
+<span class="kw">class</span> <span class="cls">BadBankAccount</span> {
+  balance: <span class="typ">number</span> = <span class="num">0</span>;
+  pin: <span class="typ">string</span> = <span class="str">"1234"</span>; <span class="cmt">// 💀 exposed PIN!</span>
+}
+
+<span class="cmt">// ✅ Good: Encapsulate state. Only expose safe operations.</span>
+<span class="kw">class</span> <span class="cls">BankAccount</span> {
+  <span class="kw">private</span> balance: <span class="typ">number</span>;
+  <span class="kw">private</span> pin: <span class="typ">string</span>;
+  <span class="kw">private</span> transactionHistory: <span class="typ">string</span>[] = [];
+
+  <span class="fn">constructor</span>(initialBalance: <span class="typ">number</span>, pin: <span class="typ">string</span>) {
+    <span class="kw">this</span>.balance = initialBalance;
+    <span class="kw">this</span>.pin = pin;
+  }
+
+  <span class="fn">deposit</span>(amount: <span class="typ">number</span>): <span class="typ">void</span> {
+    <span class="kw">if</span> (amount <= <span class="num">0</span>) <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Deposit must be positive"</span>);
+    <span class="kw">this</span>.balance += amount;
+    <span class="kw">this</span>.<span class="fn">logTransaction</span>(<span class="str">`Deposited ₹${amount}`</span>);
+  }
+
+  <span class="fn">withdraw</span>(amount: <span class="typ">number</span>, pin: <span class="typ">string</span>): <span class="typ">void</span> {
+    <span class="kw">if</span> (pin !== <span class="kw">this</span>.pin) <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Wrong PIN"</span>);
+    <span class="kw">if</span> (amount > <span class="kw">this</span>.balance) <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Insufficient funds"</span>);
+    <span class="kw">this</span>.balance -= amount;
+    <span class="kw">this</span>.<span class="fn">logTransaction</span>(<span class="str">`Withdrew ₹${amount}`</span>);
+  }
+
+  <span class="fn">getBalance</span>(): <span class="typ">number</span> {
+    <span class="kw">return</span> <span class="kw">this</span>.balance; <span class="cmt">// read-only access</span>
+  }
+
+  <span class="kw">private</span> <span class="fn">logTransaction</span>(msg: <span class="typ">string</span>): <span class="typ">void</span> {
+    <span class="kw">this</span>.transactionHistory.<span class="fn">push</span>(<span class="str">`[${new Date().toISOString()}] ${msg}`</span>);
+  }
+}
+
+<span class="kw">const</span> account = <span class="kw">new</span> <span class="cls">BankAccount</span>(<span class="num">10000</span>, <span class="str">"9876"</span>);
+account.<span class="fn">deposit</span>(<span class="num">5000</span>);
+account.<span class="fn">withdraw</span>(<span class="num">2000</span>, <span class="str">"9876"</span>);
+<span class="cls">console</span>.<span class="fn">log</span>(account.<span class="fn">getBalance</span>()); <span class="cmt">// 13000</span>
+<span class="cmt">// account.pin → TS Error: 'pin' is private ✅</span></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABSTRACTION -->
+      <div class="concept-card">
+        <div class="concept-card-header">
+          <div class="concept-icon" style="background:rgba(255,106,155,0.12);">🎭</div>
+          <div>
+            <div class="concept-name">Abstraction</div>
+            <div class="concept-tagline">Simplify complexity. Show the what, hide the how.</div>
+          </div>
+        </div>
+        <div class="concept-card-body">
+          <div class="real-world">
+            <span class="real-world-label">Real world</span>
+            <span>A TV remote is an abstraction over hundreds of circuit signals. You press "Volume Up" — you don't send PWM signals to the IR LED yourself.</span>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+              <span class="code-lang">TypeScript</span>
+            </div>
+            <pre><span class="cmt">// Abstract class defines the "what" — enforces structure</span>
+<span class="kw">abstract class</span> <span class="cls">PaymentProcessor</span> {
+  <span class="cmt">// Template method — orchestrates the algorithm</span>
+  <span class="fn">processPayment</span>(amount: <span class="typ">number</span>): <span class="typ">boolean</span> {
+    <span class="kw">this</span>.<span class="fn">validateAmount</span>(amount);
+    <span class="kw">const</span> authorized = <span class="kw">this</span>.<span class="fn">authorize</span>(amount);
+    <span class="kw">if</span> (authorized) <span class="kw">this</span>.<span class="fn">chargeCustomer</span>(amount);
+    <span class="kw">this</span>.<span class="fn">sendReceipt</span>(amount);
+    <span class="kw">return</span> authorized;
+  }
+
+  <span class="kw">private</span> <span class="fn">validateAmount</span>(amount: <span class="typ">number</span>): <span class="typ">void</span> {
+    <span class="kw">if</span> (amount <= <span class="num">0</span>) <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Invalid amount"</span>);
+  }
+
+  <span class="cmt">// The "how" is deferred to subclasses</span>
+  <span class="kw">protected abstract</span> <span class="fn">authorize</span>(amount: <span class="typ">number</span>): <span class="typ">boolean</span>;
+  <span class="kw">protected abstract</span> <span class="fn">chargeCustomer</span>(amount: <span class="typ">number</span>): <span class="typ">void</span>;
+  <span class="kw">protected abstract</span> <span class="fn">sendReceipt</span>(amount: <span class="typ">number</span>): <span class="typ">void</span>;
+}
+
+<span class="kw">class</span> <span class="cls">RazorpayProcessor</span> <span class="kw">extends</span> <span class="cls">PaymentProcessor</span> {
+  <span class="kw">protected</span> <span class="fn">authorize</span>(amount: <span class="typ">number</span>): <span class="typ">boolean</span> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`Razorpay: Authorizing ₹${amount}...`</span>);
+    <span class="kw">return true</span>; <span class="cmt">// calls Razorpay API internally</span>
+  }
+  <span class="kw">protected</span> <span class="fn">chargeCustomer</span>(amount: <span class="typ">number</span>): <span class="typ">void</span> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`Razorpay: Charging ₹${amount}`</span>);
+  }
+  <span class="kw">protected</span> <span class="fn">sendReceipt</span>(amount: <span class="typ">number</span>): <span class="typ">void</span> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`Razorpay: SMS receipt for ₹${amount}`</span>);
+  }
+}
+
+<span class="kw">const</span> processor = <span class="kw">new</span> <span class="cls">RazorpayProcessor</span>();
+processor.<span class="fn">processPayment</span>(<span class="num">1999</span>); <span class="cmt">// caller doesn't care HOW it works</span></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- INHERITANCE -->
+      <div class="concept-card">
+        <div class="concept-card-header">
+          <div class="concept-icon" style="background:rgba(106,255,212,0.12);">🧬</div>
+          <div>
+            <div class="concept-name">Inheritance</div>
+            <div class="concept-tagline">Reuse and extend. Build hierarchies of specialized behavior.</div>
+          </div>
+        </div>
+        <div class="concept-card-body">
+          <div class="real-world">
+            <span class="real-world-label">Real world</span>
+            <span>A Notification system: all notifications have a title, body, and timestamp. Push notifications additionally have a device token. Email notifications have a recipient address. Inheritance handles this naturally.</span>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+              <span class="code-lang">TypeScript</span>
+            </div>
+            <pre><span class="kw">class</span> <span class="cls">Notification</span> {
+  <span class="kw">constructor</span>(
+    <span class="kw">protected</span> title: <span class="typ">string</span>,
+    <span class="kw">protected</span> body: <span class="typ">string</span>,
+    <span class="kw">private readonly</span> timestamp: <span class="cls">Date</span> = <span class="kw">new</span> <span class="cls">Date</span>()
+  ) {}
+
+  <span class="fn">format</span>(): <span class="typ">string</span> {
+    <span class="kw">return</span> <span class="str">`[${this.timestamp.toLocaleTimeString()}] ${this.title}: ${this.body}`</span>;
+  }
+
+  <span class="fn">send</span>(): <span class="typ">void</span> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`Sending: ${this.format()}`</span>);
+  }
+}
+
+<span class="kw">class</span> <span class="cls">PushNotification</span> <span class="kw">extends</span> <span class="cls">Notification</span> {
+  <span class="kw">constructor</span>(title: <span class="typ">string</span>, body: <span class="typ">string</span>, <span class="kw">private</span> deviceToken: <span class="typ">string</span>) {
+    <span class="kw">super</span>(title, body); <span class="cmt">// must call parent constructor</span>
+  }
+
+  <span class="fn">send</span>(): <span class="typ">void</span> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`[PUSH → ${this.deviceToken}] ${this.format()}`</span>);
+    <span class="cmt">// calls FCM / APNS here...</span>
+  }
+}
+
+<span class="kw">class</span> <span class="cls">EmailNotification</span> <span class="kw">extends</span> <span class="cls">Notification</span> {
+  <span class="kw">constructor</span>(title: <span class="typ">string</span>, body: <span class="typ">string</span>, <span class="kw">private</span> email: <span class="typ">string</span>) {
+    <span class="kw">super</span>(title, body);
+  }
+
+  <span class="fn">send</span>(): <span class="typ">void</span> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`[EMAIL → ${this.email}] ${this.format()}`</span>);
+    <span class="cmt">// calls SendGrid / SES here...</span>
+  }
+}
+
+<span class="cmt">// Polymorphism in action — same interface, different behavior</span>
+<span class="kw">const</span> notifications: <span class="cls">Notification</span>[] = [
+  <span class="kw">new</span> <span class="cls">PushNotification</span>(<span class="str">"Order Shipped"</span>, <span class="str">"Your order is on the way!"</span>, <span class="str">"tok_abc123"</span>),
+  <span class="kw">new</span> <span class="cls">EmailNotification</span>(<span class="str">"Order Shipped"</span>, <span class="str">"Your order is on the way!"</span>, <span class="str">"user@example.com"</span>),
+];
+
+notifications.<span class="fn">forEach</span>(n => n.<span class="fn">send</span>());</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- POLYMORPHISM -->
+      <div class="concept-card">
+        <div class="concept-card-header">
+          <div class="concept-icon" style="background:rgba(255,184,106,0.12);">🔀</div>
+          <div>
+            <div class="concept-name">Polymorphism</div>
+            <div class="concept-tagline">One interface, many forms. Write code that works for things not yet invented.</div>
+          </div>
+        </div>
+        <div class="concept-card-body">
+          <div class="real-world">
+            <span class="real-world-label">Real world</span>
+            <span>A media player has a "play()" button. It plays MP3s, MP4s, Spotify streams, YouTube videos — all with the same button. The player is written once; new formats plug in via the same interface.</span>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+              <span class="code-lang">TypeScript</span>
+            </div>
+            <pre><span class="cmt">// Interface = contract (the "play button")</span>
+<span class="kw">interface</span> <span class="cls">StorageProvider</span> {
+  <span class="fn">upload</span>(file: <span class="cls">File</span>): <span class="cls">Promise</span><<span class="typ">string</span>>;
+  <span class="fn">download</span>(key: <span class="typ">string</span>): <span class="cls">Promise</span><<span class="cls">Buffer</span>>;
+  <span class="fn">delete</span>(key: <span class="typ">string</span>): <span class="cls">Promise</span><<span class="typ">void</span>>;
+}
+
+<span class="kw">class</span> <span class="cls">S3Provider</span> <span class="kw">implements</span> <span class="cls">StorageProvider</span> {
+  <span class="kw">async</span> <span class="fn">upload</span>(file: <span class="cls">File</span>): <span class="cls">Promise</span><<span class="typ">string</span>> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">"Uploading to AWS S3..."</span>);
+    <span class="kw">return</span> <span class="str">`s3://my-bucket/${file.name}`</span>;
+  }
+  <span class="kw">async</span> <span class="fn">download</span>(key: <span class="typ">string</span>): <span class="cls">Promise</span><<span class="cls">Buffer</span>> { <span class="kw">return</span> <span class="cls">Buffer</span>.<span class="fn">from</span>(<span class="str">""</span>); }
+  <span class="kw">async</span> <span class="fn">delete</span>(key: <span class="typ">string</span>): <span class="cls">Promise</span><<span class="typ">void</span>> { <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`S3: Deleted ${key}`</span>); }
+}
+
+<span class="kw">class</span> <span class="cls">GCSProvider</span> <span class="kw">implements</span> <span class="cls">StorageProvider</span> {
+  <span class="kw">async</span> <span class="fn">upload</span>(file: <span class="cls">File</span>): <span class="cls">Promise</span><<span class="typ">string</span>> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">"Uploading to Google Cloud Storage..."</span>);
+    <span class="kw">return</span> <span class="str">`gs://my-bucket/${file.name}`</span>;
+  }
+  <span class="kw">async</span> <span class="fn">download</span>(key: <span class="typ">string</span>): <span class="cls">Promise</span><<span class="cls">Buffer</span>> { <span class="kw">return</span> <span class="cls">Buffer</span>.<span class="fn">from</span>(<span class="str">""</span>); }
+  <span class="kw">async</span> <span class="fn">delete</span>(key: <span class="typ">string</span>): <span class="cls">Promise</span><<span class="typ">void</span>> { <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`GCS: Deleted ${key}`</span>); }
+}
+
+<span class="cmt">// FileService doesn't know or care WHICH provider it gets</span>
+<span class="kw">class</span> <span class="cls">FileService</span> {
+  <span class="kw">constructor</span>(<span class="kw">private</span> storage: <span class="cls">StorageProvider</span>) {}
+
+  <span class="kw">async</span> <span class="fn">saveUserAvatar</span>(file: <span class="cls">File</span>): <span class="cls">Promise</span><<span class="typ">string</span>> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">"Validating file type..."</span>);
+    <span class="kw">return</span> <span class="kw">this</span>.storage.<span class="fn">upload</span>(file); <span class="cmt">// polymorphic call</span>
+  }
+}
+
+<span class="cmt">// Swap providers without touching FileService</span>
+<span class="kw">const</span> devService = <span class="kw">new</span> <span class="cls">FileService</span>(<span class="kw">new</span> <span class="cls">GCSProvider</span>());
+<span class="kw">const</span> prodService = <span class="kw">new</span> <span class="cls">FileService</span>(<span class="kw">new</span> <span class="cls">S3Provider</span>());</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight">
+      <span class="insight-label">⚡ Senior Engineer Insight</span>
+      Prefer interfaces over abstract classes for polymorphism in TypeScript. Interfaces are structural — TypeScript uses duck typing, meaning any class with matching methods satisfies the interface. This gives you flexibility without forced inheritance hierarchies.
+    </div>
+  </div>
+</section>
+
+
+<!-- ===================== CREATIONAL ===================== -->
+<section class="section" id="creational">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">02 — Creational Patterns</span>
+      <h2 class="section-title">How Objects<br>Come to Life</h2>
+      <p class="section-desc">Creational patterns control object creation — making systems independent of how their objects are created, composed, and represented.</p>
+    </div>
+
+    <div class="pattern-group">
+      <div class="pattern-group-title">▸ Singleton</div>
+      <div class="concept-card">
+        <div class="concept-card-body" style="padding-top:24px;">
+          <div class="real-world">
+            <span class="real-world-label">Real world</span>
+            <span>A database connection pool. You don't want 100 requests creating 100 separate database connections. One pool, shared everywhere. Also: Logger, Config manager, EventBus.</span>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+              <span class="code-lang">TypeScript — Singleton Pattern</span>
+            </div>
+            <pre><span class="kw">class</span> <span class="cls">DatabaseConnection</span> {
+  <span class="kw">private static</span> instance: <span class="cls">DatabaseConnection</span> | <span class="typ">null</span> = <span class="kw">null</span>;
+  <span class="kw">private</span> connectionCount = <span class="num">0</span>;
+
+  <span class="cmt">// Private constructor — no one can call `new DatabaseConnection()`</span>
+  <span class="kw">private</span> <span class="fn">constructor</span>(<span class="kw">private</span> connectionString: <span class="typ">string</span>) {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`🔌 DB connected: ${this.connectionString}`</span>);
+  }
+
+  <span class="cmt">// The ONLY way to get a DatabaseConnection</span>
+  <span class="kw">static</span> <span class="fn">getInstance</span>(connectionString: <span class="typ">string</span>): <span class="cls">DatabaseConnection</span> {
+    <span class="kw">if</span> (!<span class="cls">DatabaseConnection</span>.instance) {
+      <span class="cls">DatabaseConnection</span>.instance = <span class="kw">new</span> <span class="cls">DatabaseConnection</span>(connectionString);
+    }
+    <span class="kw">return</span> <span class="cls">DatabaseConnection</span>.instance;
+  }
+
+  <span class="fn">query</span>(sql: <span class="typ">string</span>): <span class="typ">string</span> {
+    <span class="kw">this</span>.connectionCount++;
+    <span class="kw">return</span> <span class="str">`Result of: ${sql} (query #${this.connectionCount})`</span>;
+  }
+}
+
+<span class="cmt">// Across your entire app, these all return the SAME instance</span>
+<span class="kw">const</span> db1 = <span class="cls">DatabaseConnection</span>.<span class="fn">getInstance</span>(<span class="str">"postgres://localhost/mydb"</span>);
+<span class="kw">const</span> db2 = <span class="cls">DatabaseConnection</span>.<span class="fn">getInstance</span>(<span class="str">"postgres://localhost/mydb"</span>);
+<span class="cls">console</span>.<span class="fn">log</span>(db1 === db2); <span class="cmt">// true ✅</span>
+
+db1.<span class="fn">query</span>(<span class="str">"SELECT * FROM users"</span>);
+db2.<span class="fn">query</span>(<span class="str">"SELECT * FROM orders"</span>); <span class="cmt">// query #2 on same connection</span></pre>
+          </div>
+          <div class="insight">
+            <span class="insight-label">⚠️ When to avoid Singleton</span>
+            Singletons make testing hard — they carry state between tests. In Node.js apps, prefer module-level exports (Node caches modules) or dependency injection containers like <code>tsyringe</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-group">
+      <div class="pattern-group-title">▸ Factory Method</div>
+      <div class="concept-card">
+        <div class="concept-card-body" style="padding-top:24px;">
+          <div class="real-world">
+            <span class="real-world-label">Real world</span>
+            <span>A logistics company has a method <code>createTransport()</code>. For local orders it creates Trucks. For international orders it creates Ships. For urgent ones, Planes. Callers just call <code>createTransport()</code>.</span>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+              <span class="code-lang">TypeScript — Factory Method Pattern</span>
+            </div>
+            <pre><span class="kw">interface</span> <span class="cls">Logger</span> {
+  <span class="fn">log</span>(message: <span class="typ">string</span>): <span class="typ">void</span>;
+  <span class="fn">error</span>(message: <span class="typ">string</span>): <span class="typ">void</span>;
+}
+
+<span class="kw">class</span> <span class="cls">ConsoleLogger</span> <span class="kw">implements</span> <span class="cls">Logger</span> {
+  <span class="fn">log</span>(msg: <span class="typ">string</span>) { <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`[CONSOLE] ℹ ${msg}`</span>); }
+  <span class="fn">error</span>(msg: <span class="typ">string</span>) { <span class="cls">console</span>.<span class="fn">error</span>(<span class="str">`[CONSOLE] ❌ ${msg}`</span>); }
+}
+
+<span class="kw">class</span> <span class="cls">FileLogger</span> <span class="kw">implements</span> <span class="cls">Logger</span> {
+  <span class="fn">log</span>(msg: <span class="typ">string</span>) { <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`[FILE] Writing: ${msg}`</span>); }
+  <span class="fn">error</span>(msg: <span class="typ">string</span>) { <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`[FILE] Error: ${msg}`</span>); }
+}
+
+<span class="kw">class</span> <span class="cls">CloudLogger</span> <span class="kw">implements</span> <span class="cls">Logger</span> {
+  <span class="fn">log</span>(msg: <span class="typ">string</span>) { <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`[DATADOG] Sending metric: ${msg}`</span>); }
+  <span class="fn">error</span>(msg: <span class="typ">string</span>) { <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`[DATADOG] Alert: ${msg}`</span>); }
+}
+
+<span class="cmt">// Factory — single place to decide which logger to create</span>
+<span class="kw">type</span> <span class="cls">LoggerType</span> = <span class="str">"console"</span> | <span class="str">"file"</span> | <span class="str">"cloud"</span>;
+
+<span class="kw">function</span> <span class="fn">createLogger</span>(type: <span class="cls">LoggerType</span>): <span class="cls">Logger</span> {
+  <span class="kw">const</span> factories: <span class="cls">Record</span><<span class="cls">LoggerType</span>, () => <span class="cls">Logger</span>> = {
+    console: () => <span class="kw">new</span> <span class="cls">ConsoleLogger</span>(),
+    file:    () => <span class="kw">new</span> <span class="cls">FileLogger</span>(),
+    cloud:   () => <span class="kw">new</span> <span class="cls">CloudLogger</span>(),
+  };
+  <span class="kw">return</span> factories[type]();
+}
+
+<span class="cmt">// Config-driven — switch logger without changing callers</span>
+<span class="kw">const</span> env = process.env.NODE_ENV;
+<span class="kw">const</span> logger = <span class="fn">createLogger</span>(env === <span class="str">"production"</span> ? <span class="str">"cloud"</span> : <span class="str">"console"</span>);
+logger.<span class="fn">log</span>(<span class="str">"App started"</span>);
+logger.<span class="fn">error</span>(<span class="str">"Something went wrong"</span>);</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-group">
+      <div class="pattern-group-title">▸ Builder</div>
+      <div class="concept-card">
+        <div class="concept-card-body" style="padding-top:24px;">
+          <div class="real-world">
+            <span class="real-world-label">Real world</span>
+            <span>Ordering a Subway sandwich — you build it step by step: bread → protein → cheese → vegetables → sauce. Each step is optional, order matters, and you only finalize at checkout. A Query Builder works identically.</span>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+              <span class="code-lang">TypeScript — Builder Pattern</span>
+            </div>
+            <pre><span class="kw">interface</span> <span class="cls">HttpRequestConfig</span> {
+  url: <span class="typ">string</span>;
+  method: <span class="typ">string</span>;
+  headers: <span class="cls">Record</span><<span class="typ">string</span>, <span class="typ">string</span>>;
+  body?: <span class="typ">unknown</span>;
+  timeout?: <span class="typ">number</span>;
+  retries?: <span class="typ">number</span>;
+}
+
+<span class="kw">class</span> <span class="cls">HttpRequestBuilder</span> {
+  <span class="kw">private</span> config: <span class="cls">Partial</span><<span class="cls">HttpRequestConfig</span>> = {
+    method: <span class="str">"GET"</span>,
+    headers: {},
+  };
+
+  <span class="fn">url</span>(url: <span class="typ">string</span>): <span class="kw">this</span> {
+    <span class="kw">this</span>.config.url = url;
+    <span class="kw">return this</span>; <span class="cmt">// return this for chaining</span>
+  }
+
+  <span class="fn">method</span>(method: <span class="str">"GET"</span> | <span class="str">"POST"</span> | <span class="str">"PUT"</span> | <span class="str">"DELETE"</span>): <span class="kw">this</span> {
+    <span class="kw">this</span>.config.method = method;
+    <span class="kw">return this</span>;
+  }
+
+  <span class="fn">header</span>(key: <span class="typ">string</span>, value: <span class="typ">string</span>): <span class="kw">this</span> {
+    <span class="kw">this</span>.config.headers![key] = value;
+    <span class="kw">return this</span>;
+  }
+
+  <span class="fn">bearerToken</span>(token: <span class="typ">string</span>): <span class="kw">this</span> {
+    <span class="kw">return this</span>.<span class="fn">header</span>(<span class="str">"Authorization"</span>, <span class="str">`Bearer ${token}`</span>);
+  }
+
+  <span class="fn">body</span>(data: <span class="typ">unknown</span>): <span class="kw">this</span> {
+    <span class="kw">this</span>.config.body = data;
+    <span class="kw">return this</span>.<span class="fn">header</span>(<span class="str">"Content-Type"</span>, <span class="str">"application/json"</span>);
+  }
+
+  <span class="fn">timeout</span>(ms: <span class="typ">number</span>): <span class="kw">this</span> {
+    <span class="kw">this</span>.config.timeout = ms;
+    <span class="kw">return this</span>;
+  }
+
+  <span class="fn">retries</span>(count: <span class="typ">number</span>): <span class="kw">this</span> {
+    <span class="kw">this</span>.config.retries = count;
+    <span class="kw">return this</span>;
+  }
+
+  <span class="fn">build</span>(): <span class="cls">HttpRequestConfig</span> {
+    <span class="kw">if</span> (!<span class="kw">this</span>.config.url) <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"URL is required"</span>);
+    <span class="kw">return this</span>.config <span class="kw">as</span> <span class="cls">HttpRequestConfig</span>;
+  }
+}
+
+<span class="cmt">// Readable, fluent API — like writing English</span>
+<span class="kw">const</span> request = <span class="kw">new</span> <span class="cls">HttpRequestBuilder</span>()
+  .<span class="fn">url</span>(<span class="str">"https://api.example.com/users"</span>)
+  .<span class="fn">method</span>(<span class="str">"POST"</span>)
+  .<span class="fn">bearerToken</span>(<span class="str">"eyJ..."</span>)
+  .<span class="fn">body</span>({ name: <span class="str">"Ravi"</span>, email: <span class="str">"ravi@example.com"</span> })
+  .<span class="fn">timeout</span>(<span class="num">5000</span>)
+  .<span class="fn">retries</span>(<span class="num">3</span>)
+  .<span class="fn">build</span>();
+
+<span class="cls">console</span>.<span class="fn">log</span>(request);</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ===================== STRUCTURAL ===================== -->
+<section class="section" id="structural">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">03 — Structural Patterns</span>
+      <h2 class="section-title">Composing<br>Larger Systems</h2>
+      <p class="section-desc">Structural patterns deal with object composition — creating relationships between objects to form larger structures.</p>
+    </div>
+
+    <div class="pattern-group">
+      <div class="pattern-group-title">▸ Adapter</div>
+      <div class="concept-card">
+        <div class="concept-card-body" style="padding-top:24px;">
+          <div class="real-world">
+            <span class="real-world-label">Real world</span>
+            <span>Your MacBook only has USB-C ports. Your old USB-A device still works perfectly — you use a dongle (adapter). In code: integrating a third-party library whose API doesn't match yours.</span>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+              <span class="code-lang">TypeScript — Adapter Pattern</span>
+            </div>
+            <pre><span class="cmt">// What YOUR system expects</span>
+<span class="kw">interface</span> <span class="cls">AnalyticsService</span> {
+  <span class="fn">trackEvent</span>(event: <span class="typ">string</span>, userId: <span class="typ">string</span>, props: <span class="typ">object</span>): <span class="typ">void</span>;
+}
+
+<span class="cmt">// What MIXPANEL actually provides (their SDK)</span>
+<span class="kw">class</span> <span class="cls">MixpanelSDK</span> {
+  <span class="fn">track</span>(eventName: <span class="typ">string</span>, distinctId: <span class="typ">string</span>, metadata: <span class="typ">object</span>): <span class="typ">void</span> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`[Mixpanel] ${eventName} for ${distinctId}:`, metadata);
+  }
+}
+
+<span class="cmt">// What AMPLITUDE actually provides</span>
+<span class="kw">class</span> <span class="cls">AmplitudeSDK</span> {
+  <span class="fn">logEvent</span>(eventType: <span class="typ">string</span>, userIdentifier: <span class="typ">string</span>, eventProperties: <span class="typ">object</span>): <span class="typ">void</span> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`[Amplitude] ${eventType} for ${userIdentifier}:`, eventProperties);
+  }
+}
+
+<span class="cmt">// ADAPTERS — bridge the gap</span>
+<span class="kw">class</span> <span class="cls">MixpanelAdapter</span> <span class="kw">implements</span> <span class="cls">AnalyticsService</span> {
+  <span class="kw">constructor</span>(<span class="kw">private</span> mixpanel: <span class="cls">MixpanelSDK</span>) {}
+
+  <span class="fn">trackEvent</span>(event: <span class="typ">string</span>, userId: <span class="typ">string</span>, props: <span class="typ">object</span>): <span class="typ">void</span> {
+    <span class="cmt">// Translate YOUR interface → Mixpanel's interface</span>
+    <span class="kw">this</span>.mixpanel.<span class="fn">track</span>(event, userId, props);
+  }
+}
+
+<span class="kw">class</span> <span class="cls">AmplitudeAdapter</span> <span class="kw">implements</span> <span class="cls">AnalyticsService</span> {
+  <span class="kw">constructor</span>(<span class="kw">private</span> amplitude: <span class="cls">AmplitudeSDK</span>) {}
+
+  <span class="fn">trackEvent</span>(event: <span class="typ">string</span>, userId: <span class="typ">string</span>, props: <span class="typ">object</span>): <span class="typ">void</span> {
+    <span class="kw">this</span>.amplitude.<span class="fn">logEvent</span>(event, userId, props);
+  }
+}
+
+<span class="cmt">// Your app code never changes — just swap the adapter</span>
+<span class="kw">class</span> <span class="cls">UserService</span> {
+  <span class="kw">constructor</span>(<span class="kw">private</span> analytics: <span class="cls">AnalyticsService</span>) {}
+
+  <span class="fn">onUserSignup</span>(userId: <span class="typ">string</span>): <span class="typ">void</span> {
+    <span class="cmt">// No Mixpanel/Amplitude knowledge here</span>
+    <span class="kw">this</span>.analytics.<span class="fn">trackEvent</span>(<span class="str">"user_signed_up"</span>, userId, { source: <span class="str">"organic"</span> });
+  }
+}
+
+<span class="kw">const</span> service = <span class="kw">new</span> <span class="cls">UserService</span>(<span class="kw">new</span> <span class="cls">MixpanelAdapter</span>(<span class="kw">new</span> <span class="cls">MixpanelSDK</span>()));
+service.<span class="fn">onUserSignup</span>(<span class="str">"user_42"</span>);</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-group">
+      <div class="pattern-group-title">▸ Decorator</div>
+      <div class="concept-card">
+        <div class="concept-card-body" style="padding-top:24px;">
+          <div class="real-world">
+            <span class="real-world-label">Real world</span>
+            <span>Coffee shop: base coffee → add milk → add caramel → add whipped cream. Each addition wraps the previous. The final price and description is computed by unwrapping each layer. Express.js middleware works exactly this way.</span>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+              <span class="code-lang">TypeScript — Decorator Pattern</span>
+            </div>
+            <pre><span class="kw">interface</span> <span class="cls">DataSource</span> {
+  <span class="fn">write</span>(data: <span class="typ">string</span>): <span class="typ">void</span>;
+  <span class="fn">read</span>(): <span class="typ">string</span>;
+}
+
+<span class="cmt">// Concrete component</span>
+<span class="kw">class</span> <span class="cls">FileDataSource</span> <span class="kw">implements</span> <span class="cls">DataSource</span> {
+  <span class="kw">private</span> data: <span class="typ">string</span> = <span class="str">""</span>;
+  <span class="fn">write</span>(data: <span class="typ">string</span>): <span class="typ">void</span> { <span class="kw">this</span>.data = data; }
+  <span class="fn">read</span>(): <span class="typ">string</span> { <span class="kw">return</span> <span class="kw">this</span>.data; }
+}
+
+<span class="cmt">// Base decorator — wraps a DataSource</span>
+<span class="kw">abstract class</span> <span class="cls">DataSourceDecorator</span> <span class="kw">implements</span> <span class="cls">DataSource</span> {
+  <span class="kw">constructor</span>(<span class="kw">protected</span> wrapped: <span class="cls">DataSource</span>) {}
+  <span class="fn">write</span>(data: <span class="typ">string</span>): <span class="typ">void</span> { <span class="kw">this</span>.wrapped.<span class="fn">write</span>(data); }
+  <span class="fn">read</span>(): <span class="typ">string</span> { <span class="kw">return</span> <span class="kw">this</span>.wrapped.<span class="fn">read</span>(); }
+}
+
+<span class="cmt">// Concrete decorator 1: adds encryption</span>
+<span class="kw">class</span> <span class="cls">EncryptionDecorator</span> <span class="kw">extends</span> <span class="cls">DataSourceDecorator</span> {
+  <span class="fn">write</span>(data: <span class="typ">string</span>): <span class="typ">void</span> {
+    <span class="kw">const</span> encrypted = <span class="cls">Buffer</span>.<span class="fn">from</span>(data).<span class="fn">toString</span>(<span class="str">"base64"</span>);
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">"🔐 Encrypting..."</span>);
+    <span class="kw">super</span>.<span class="fn">write</span>(encrypted);
+  }
+  <span class="fn">read</span>(): <span class="typ">string</span> {
+    <span class="kw">const</span> data = <span class="kw">super</span>.<span class="fn">read</span>();
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">"🔓 Decrypting..."</span>);
+    <span class="kw">return</span> <span class="cls">Buffer</span>.<span class="fn">from</span>(data, <span class="str">"base64"</span>).<span class="fn">toString</span>();
+  }
+}
+
+<span class="cmt">// Concrete decorator 2: adds compression</span>
+<span class="kw">class</span> <span class="cls">CompressionDecorator</span> <span class="kw">extends</span> <span class="cls">DataSourceDecorator</span> {
+  <span class="fn">write</span>(data: <span class="typ">string</span>): <span class="typ">void</span> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">"🗜 Compressing..."</span>);
+    <span class="kw">super</span>.<span class="fn">write</span>(<span class="str">`[compressed:${data}]`</span>); <span class="cmt">// simplified</span>
+  }
+  <span class="fn">read</span>(): <span class="typ">string</span> {
+    <span class="kw">const</span> raw = <span class="kw">super</span>.<span class="fn">read</span>();
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">"📦 Decompressing..."</span>);
+    <span class="kw">return</span> raw.<span class="fn">replace</span>(/\[compressed:(.*)\]/, <span class="str">"$1"</span>);
+  }
+}
+
+<span class="cmt">// Layer decorators — file → encrypt → compress</span>
+<span class="kw">const</span> source = <span class="kw">new</span> <span class="cls">CompressionDecorator</span>(
+  <span class="kw">new</span> <span class="cls">EncryptionDecorator</span>(
+    <span class="kw">new</span> <span class="cls">FileDataSource</span>()
+  )
+);
+
+source.<span class="fn">write</span>(<span class="str">"user sensitive data"</span>);
+<span class="cls">console</span>.<span class="fn">log</span>(source.<span class="fn">read</span>()); <span class="cmt">// "user sensitive data"</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-group">
+      <div class="pattern-group-title">▸ Facade</div>
+      <div class="concept-card">
+        <div class="concept-card-body" style="padding-top:24px;">
+          <div class="real-world">
+            <span class="real-world-label">Real world</span>
+            <span>When you click "Place Order" on Swiggy, you don't call the inventory service, payment gateway, delivery routing, and notification service separately. A single API facade orchestrates all of that for you.</span>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+              <span class="code-lang">TypeScript — Facade Pattern</span>
+            </div>
+            <pre><span class="cmt">// Complex subsystems</span>
+<span class="kw">class</span> <span class="cls">InventoryService</span> {
+  <span class="fn">reserve</span>(productId: <span class="typ">string</span>, qty: <span class="typ">number</span>): <span class="typ">boolean</span> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`Reserved ${qty}x ${productId}`</span>); <span class="kw">return true</span>;
+  }
+}
+<span class="kw">class</span> <span class="cls">PaymentService</span> {
+  <span class="fn">charge</span>(userId: <span class="typ">string</span>, amount: <span class="typ">number</span>): <span class="typ">boolean</span> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`Charged ₹${amount} to ${userId}`</span>); <span class="kw">return true</span>;
+  }
+}
+<span class="kw">class</span> <span class="cls">ShippingService</span> {
+  <span class="fn">schedule</span>(orderId: <span class="typ">string</span>, address: <span class="typ">string</span>): <span class="typ">string</span> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`Scheduled delivery for ${orderId}`</span>);
+    <span class="kw">return</span> <span class="str">`TRACK-${Date.now()}`</span>;
+  }
+}
+<span class="kw">class</span> <span class="cls">NotificationService</span> {
+  <span class="fn">sendOrderConfirmation</span>(userId: <span class="typ">string</span>, orderId: <span class="typ">string</span>): <span class="typ">void</span> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`📧 Confirmation sent to ${userId} for ${orderId}`</span>);
+  }
+}
+
+<span class="cmt">// FACADE — simple interface over the complexity</span>
+<span class="kw">class</span> <span class="cls">OrderFacade</span> {
+  <span class="kw">private</span> inventory = <span class="kw">new</span> <span class="cls">InventoryService</span>();
+  <span class="kw">private</span> payment = <span class="kw">new</span> <span class="cls">PaymentService</span>();
+  <span class="kw">private</span> shipping = <span class="kw">new</span> <span class="cls">ShippingService</span>();
+  <span class="kw">private</span> notifications = <span class="kw">new</span> <span class="cls">NotificationService</span>();
+
+  <span class="fn">placeOrder</span>(userId: <span class="typ">string</span>, productId: <span class="typ">string</span>, qty: <span class="typ">number</span>, address: <span class="typ">string</span>): <span class="typ">string</span> {
+    <span class="kw">const</span> orderId = <span class="str">`ORD-${Date.now()}`</span>;
+    <span class="kw">const</span> amount = qty * <span class="num">299</span>; <span class="cmt">// simplified pricing</span>
+
+    <span class="kw">if</span> (!<span class="kw">this</span>.inventory.<span class="fn">reserve</span>(productId, qty)) <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Out of stock"</span>);
+    <span class="kw">if</span> (!<span class="kw">this</span>.payment.<span class="fn">charge</span>(userId, amount)) <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Payment failed"</span>);
+    <span class="kw">const</span> trackingId = <span class="kw">this</span>.shipping.<span class="fn">schedule</span>(orderId, address);
+    <span class="kw">this</span>.notifications.<span class="fn">sendOrderConfirmation</span>(userId, orderId);
+
+    <span class="kw">return</span> trackingId;
+  }
+}
+
+<span class="cmt">// Client code is beautifully simple</span>
+<span class="kw">const</span> orders = <span class="kw">new</span> <span class="cls">OrderFacade</span>();
+<span class="kw">const</span> tracking = orders.<span class="fn">placeOrder</span>(<span class="str">"user_1"</span>, <span class="str">"iPhone15"</span>, <span class="num">1</span>, <span class="str">"MG Road, Bengaluru"</span>);
+<span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`Track your order: ${tracking}`</span>);</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ===================== BEHAVIORAL ===================== -->
+<section class="section" id="behavioral">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">04 — Behavioral Patterns</span>
+      <h2 class="section-title">Patterns of<br>Communication</h2>
+      <p class="section-desc">Behavioral patterns are about algorithms and assignment of responsibilities between objects.</p>
+    </div>
+
+    <div class="pattern-group">
+      <div class="pattern-group-title">▸ Observer (Event Emitter)</div>
+      <div class="concept-card">
+        <div class="concept-card-body" style="padding-top:24px;">
+          <div class="real-world">
+            <span class="real-world-label">Real world</span>
+            <span>YouTube subscriptions. When a channel uploads a video, all subscribers get notified. The channel doesn't know who its subscribers are — it just broadcasts. Subscribers opt-in. This is the pub/sub model powering every UI framework.</span>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+              <span class="code-lang">TypeScript — Observer Pattern</span>
+            </div>
+            <pre><span class="kw">type</span> <span class="cls">EventHandler</span><<span class="typ">T</span>> = (data: <span class="typ">T</span>) => <span class="typ">void</span>;
+
+<span class="kw">class</span> <span class="cls">EventEmitter</span><<span class="cls">Events</span> <span class="kw">extends</span> <span class="cls">Record</span><<span class="typ">string</span>, <span class="typ">unknown</span>>> {
+  <span class="kw">private</span> listeners = <span class="kw">new</span> <span class="cls">Map</span><<span class="typ">string</span>, <span class="cls">Set</span><<span class="cls">EventHandler</span><<span class="typ">unknown</span>>>>();
+
+  <span class="fn">on</span><<span class="cls">K</span> <span class="kw">extends</span> <span class="kw">keyof</span> <span class="cls">Events</span>>(event: <span class="cls">K</span>, handler: <span class="cls">EventHandler</span><<span class="cls">Events</span>[<span class="cls">K</span>]>): <span class="typ">void</span> {
+    <span class="kw">if</span> (!<span class="kw">this</span>.listeners.<span class="fn">has</span>(event <span class="kw">as</span> <span class="typ">string</span>)) {
+      <span class="kw">this</span>.listeners.<span class="fn">set</span>(event <span class="kw">as</span> <span class="typ">string</span>, <span class="kw">new</span> <span class="cls">Set</span>());
+    }
+    <span class="kw">this</span>.listeners.<span class="fn">get</span>(event <span class="kw">as</span> <span class="typ">string</span>)!.<span class="fn">add</span>(handler <span class="kw">as</span> <span class="cls">EventHandler</span><<span class="typ">unknown</span>>);
+  }
+
+  <span class="fn">off</span><<span class="cls">K</span> <span class="kw">extends</span> <span class="kw">keyof</span> <span class="cls">Events</span>>(event: <span class="cls">K</span>, handler: <span class="cls">EventHandler</span><<span class="cls">Events</span>[<span class="cls">K</span>]>): <span class="typ">void</span> {
+    <span class="kw">this</span>.listeners.<span class="fn">get</span>(event <span class="kw">as</span> <span class="typ">string</span>)?.<span class="fn">delete</span>(handler <span class="kw">as</span> <span class="cls">EventHandler</span><<span class="typ">unknown</span>>);
+  }
+
+  <span class="fn">emit</span><<span class="cls">K</span> <span class="kw">extends</span> <span class="kw">keyof</span> <span class="cls">Events</span>>(event: <span class="cls">K</span>, data: <span class="cls">Events</span>[<span class="cls">K</span>]): <span class="typ">void</span> {
+    <span class="kw">this</span>.listeners.<span class="fn">get</span>(event <span class="kw">as</span> <span class="typ">string</span>)?.<span class="fn">forEach</span>(handler => <span class="fn">handler</span>(data));
+  }
+}
+
+<span class="cmt">// Strongly typed events — no magic strings</span>
+<span class="kw">interface</span> <span class="cls">OrderEvents</span> {
+  <span class="str">"order:created"</span>: { orderId: <span class="typ">string</span>; userId: <span class="typ">string</span>; amount: <span class="typ">number</span> };
+  <span class="str">"order:shipped"</span>: { orderId: <span class="typ">string</span>; trackingId: <span class="typ">string</span> };
+  <span class="str">"order:cancelled"</span>: { orderId: <span class="typ">string</span>; reason: <span class="typ">string</span> };
+}
+
+<span class="kw">const</span> eventBus = <span class="kw">new</span> <span class="cls">EventEmitter</span><<span class="cls">OrderEvents</span>>();
+
+<span class="cmt">// Subscribers register independently</span>
+eventBus.<span class="fn">on</span>(<span class="str">"order:created"</span>, ({ orderId, amount }) => {
+  <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`📧 Email: Order ${orderId} confirmed for ₹${amount}`</span>);
+});
+
+eventBus.<span class="fn">on</span>(<span class="str">"order:created"</span>, ({ orderId, userId }) => {
+  <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`📊 Analytics: New order ${orderId} from ${userId}`</span>);
+});
+
+eventBus.<span class="fn">on</span>(<span class="str">"order:shipped"</span>, ({ orderId, trackingId }) => {
+  <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`📦 Push: Your order ${orderId} is shipped! Track: ${trackingId}`</span>);
+});
+
+<span class="cmt">// Publisher doesn't know WHO is listening</span>
+eventBus.<span class="fn">emit</span>(<span class="str">"order:created"</span>, { orderId: <span class="str">"ORD-1"</span>, userId: <span class="str">"u_42"</span>, amount: <span class="num">1299</span> });</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-group">
+      <div class="pattern-group-title">▸ Strategy</div>
+      <div class="concept-card">
+        <div class="concept-card-body" style="padding-top:24px;">
+          <div class="real-world">
+            <span class="real-world-label">Real world</span>
+            <span>Google Maps gives you route options: by car, by foot, by metro. The destination is the same — the algorithm (strategy) for getting there differs. You can swap strategies at runtime. Same goes for sorting algorithms, discount engines, auth strategies.</span>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+              <span class="code-lang">TypeScript — Strategy Pattern</span>
+            </div>
+            <pre"><span class="cmt">// Strategy interface</span>
+<span class="kw">interface</span> <span class="cls">DiscountStrategy</span> {
+  <span class="fn">calculate</span>(price: <span class="typ">number</span>): <span class="typ">number</span>;
+  <span class="kw">readonly</span> name: <span class="typ">string</span>;
+}
+
+<span class="cmt">// Concrete strategies</span>
+<span class="kw">class</span> <span class="cls">NoDiscount</span> <span class="kw">implements</span> <span class="cls">DiscountStrategy</span> {
+  <span class="kw">readonly</span> name = <span class="str">"No Discount"</span>;
+  <span class="fn">calculate</span>(price: <span class="typ">number</span>): <span class="typ">number</span> { <span class="kw">return</span> price; }
+}
+
+<span class="kw">class</span> <span class="cls">PercentageDiscount</span> <span class="kw">implements</span> <span class="cls">DiscountStrategy</span> {
+  <span class="kw">readonly</span> name: <span class="typ">string</span>;
+  <span class="kw">constructor</span>(<span class="kw">private</span> percent: <span class="typ">number</span>) {
+    <span class="kw">this</span>.name = <span class="str">`${percent}% Off`</span>;
+  }
+  <span class="fn">calculate</span>(price: <span class="typ">number</span>): <span class="typ">number</span> {
+    <span class="kw">return</span> price * (<span class="num">1</span> - <span class="kw">this</span>.percent / <span class="num">100</span>);
+  }
+}
+
+<span class="kw">class</span> <span class="cls">BuyOneGetOneFree</span> <span class="kw">implements</span> <span class="cls">DiscountStrategy</span> {
+  <span class="kw">readonly</span> name = <span class="str">"Buy 1 Get 1 Free"</span>;
+  <span class="fn">calculate</span>(price: <span class="typ">number</span>): <span class="typ">number</span> {
+    <span class="kw">return</span> price / <span class="num">2</span>; <span class="cmt">// half price per unit when buying 2</span>
+  }
+}
+
+<span class="kw">class</span> <span class="cls">FlatDiscount</span> <span class="kw">implements</span> <span class="cls">DiscountStrategy</span> {
+  <span class="kw">readonly</span> name: <span class="typ">string</span>;
+  <span class="kw">constructor</span>(<span class="kw">private</span> amount: <span class="typ">number</span>) {
+    <span class="kw">this</span>.name = <span class="str">`₹${amount} Flat Off`</span>;
+  }
+  <span class="fn">calculate</span>(price: <span class="typ">number</span>): <span class="typ">number</span> {
+    <span class="kw">return</span> <span class="cls">Math</span>.<span class="fn">max</span>(<span class="num">0</span>, price - <span class="kw">this</span>.amount);
+  }
+}
+
+<span class="cmt">// Context — uses a strategy</span>
+<span class="kw">class</span> <span class="cls">ShoppingCart</span> {
+  <span class="kw">private</span> strategy: <span class="cls">DiscountStrategy</span> = <span class="kw">new</span> <span class="cls">NoDiscount</span>();
+
+  <span class="fn">setDiscountStrategy</span>(strategy: <span class="cls">DiscountStrategy</span>): <span class="typ">void</span> {
+    <span class="kw">this</span>.strategy = strategy;
+  }
+
+  <span class="fn">checkout</span>(price: <span class="typ">number</span>): <span class="typ">void</span> {
+    <span class="kw">const</span> final = <span class="kw">this</span>.strategy.<span class="fn">calculate</span>(price);
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`[${this.strategy.name}] ₹${price} → ₹${final.toFixed(2)}`</span>);
+  }
+}
+
+<span class="kw">const</span> cart = <span class="kw">new</span> <span class="cls">ShoppingCart</span>();
+
+<span class="cmt">// Swap strategies at runtime based on user segment</span>
+cart.<span class="fn">checkout</span>(<span class="num">1000</span>);                                        <span class="cmt">// ₹1000</span>
+cart.<span class="fn">setDiscountStrategy</span>(<span class="kw">new</span> <span class="cls">PercentageDiscount</span>(<span class="num">20</span>));
+cart.<span class="fn">checkout</span>(<span class="num">1000</span>);                                        <span class="cmt">// ₹800</span>
+cart.<span class="fn">setDiscountStrategy</span>(<span class="kw">new</span> <span class="cls">FlatDiscount</span>(<span class="num">150</span>));
+cart.<span class="fn">checkout</span>(<span class="num">1000</span>);                                        <span class="cmt">// ₹850</span>
+cart.<span class="fn">setDiscountStrategy</span>(<span class="kw">new</span> <span class="cls">BuyOneGetOneFree</span>());
+cart.<span class="fn">checkout</span>(<span class="num">1000</span>);                                        <span class="cmt">// ₹500</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-group">
+      <div class="pattern-group-title">▸ Chain of Responsibility</div>
+      <div class="concept-card">
+        <div class="concept-card-body" style="padding-top:24px;">
+          <div class="real-world">
+            <span class="real-world-label">Real world</span>
+            <span>A tech support ticket goes to Level 1 → if unresolved, Level 2 → if unresolved, Level 3. Express.js middleware is exactly this pattern. Each handler decides: handle it or pass it on.</span>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+              <span class="code-lang">TypeScript — Chain of Responsibility</span>
+            </div>
+            <pre><span class="kw">interface</span> <span class="cls">HttpRequest</span> {
+  path: <span class="typ">string</span>;
+  method: <span class="typ">string</span>;
+  headers: <span class="cls">Record</span><<span class="typ">string</span>, <span class="typ">string</span>>;
+  body?: <span class="typ">unknown</span>;
+  user?: { id: <span class="typ">string</span>; role: <span class="typ">string</span> };
+}
+
+<span class="kw">type</span> <span class="cls">NextFn</span> = () => <span class="typ">void</span>;
+
+<span class="kw">abstract class</span> <span class="cls">Middleware</span> {
+  <span class="kw">protected</span> next: <span class="cls">Middleware</span> | <span class="kw">null</span> = <span class="kw">null</span>;
+
+  <span class="fn">setNext</span>(middleware: <span class="cls">Middleware</span>): <span class="cls">Middleware</span> {
+    <span class="kw">this</span>.next = middleware;
+    <span class="kw">return</span> middleware; <span class="cmt">// allows chaining: a.setNext(b).setNext(c)</span>
+  }
+
+  <span class="kw">protected</span> <span class="fn">pass</span>(req: <span class="cls">HttpRequest</span>): <span class="typ">void</span> {
+    <span class="kw">this</span>.next?.<span class="fn">handle</span>(req);
+  }
+
+  <span class="kw">abstract</span> <span class="fn">handle</span>(req: <span class="cls">HttpRequest</span>): <span class="typ">void</span>;
+}
+
+<span class="kw">class</span> <span class="cls">RateLimiterMiddleware</span> <span class="kw">extends</span> <span class="cls">Middleware</span> {
+  <span class="kw">private</span> requestCounts = <span class="kw">new</span> <span class="cls">Map</span><<span class="typ">string</span>, <span class="typ">number</span>>();
+
+  <span class="fn">handle</span>(req: <span class="cls">HttpRequest</span>): <span class="typ">void</span> {
+    <span class="kw">const</span> ip = req.headers[<span class="str">"x-forwarded-for"</span>] || <span class="str">"unknown"</span>;
+    <span class="kw">const</span> count = (<span class="kw">this</span>.requestCounts.<span class="fn">get</span>(ip) || <span class="num">0</span>) + <span class="num">1</span>;
+    <span class="kw">this</span>.requestCounts.<span class="fn">set</span>(ip, count);
+
+    <span class="kw">if</span> (count > <span class="num">100</span>) {
+      <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">"🚫 Rate limit exceeded"</span>); <span class="kw">return</span>;
+    }
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">"✅ Rate limit OK"</span>);
+    <span class="kw">this</span>.<span class="fn">pass</span>(req);
+  }
+}
+
+<span class="kw">class</span> <span class="cls">AuthMiddleware</span> <span class="kw">extends</span> <span class="cls">Middleware</span> {
+  <span class="fn">handle</span>(req: <span class="cls">HttpRequest</span>): <span class="typ">void</span> {
+    <span class="kw">const</span> token = req.headers[<span class="str">"authorization"</span>];
+    <span class="kw">if</span> (!token?.startsWith(<span class="str">"Bearer "</span>)) {
+      <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">"🚫 Unauthorized"</span>); <span class="kw">return</span>;
+    }
+    req.user = { id: <span class="str">"user_1"</span>, role: <span class="str">"admin"</span> }; <span class="cmt">// attach user to request</span>
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">"✅ Authenticated"</span>);
+    <span class="kw">this</span>.<span class="fn">pass</span>(req);
+  }
+}
+
+<span class="kw">class</span> <span class="cls">LoggingMiddleware</span> <span class="kw">extends</span> <span class="cls">Middleware</span> {
+  <span class="fn">handle</span>(req: <span class="cls">HttpRequest</span>): <span class="typ">void</span> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`📝 ${req.method} ${req.path} by ${req.user?.id}`</span>);
+    <span class="kw">this</span>.<span class="fn">pass</span>(req);
+  }
+}
+
+<span class="kw">class</span> <span class="cls">RouteHandler</span> <span class="kw">extends</span> <span class="cls">Middleware</span> {
+  <span class="fn">handle</span>(req: <span class="cls">HttpRequest</span>): <span class="typ">void</span> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`🎯 Handling ${req.path}...`</span>);
+  }
+}
+
+<span class="cmt">// Wire up the chain</span>
+<span class="kw">const</span> rateLimiter = <span class="kw">new</span> <span class="cls">RateLimiterMiddleware</span>();
+rateLimiter
+  .<span class="fn">setNext</span>(<span class="kw">new</span> <span class="cls">AuthMiddleware</span>())
+  .<span class="fn">setNext</span>(<span class="kw">new</span> <span class="cls">LoggingMiddleware</span>())
+  .<span class="fn">setNext</span>(<span class="kw">new</span> <span class="cls">RouteHandler</span>());
+
+<span class="cmt">// Every incoming request runs through the chain</span>
+rateLimiter.<span class="fn">handle</span>({
+  path: <span class="str">"/api/orders"</span>, method: <span class="str">"GET"</span>,
+  headers: { authorization: <span class="str">"Bearer eyJ..."</span>, <span class="str">"x-forwarded-for"</span>: <span class="str">"1.2.3.4"</span> }
+});</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ===================== PROJECT ===================== -->
+<section class="section" id="project">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">05 — Capstone Project</span>
+      <h2 class="section-title">E-Commerce<br>Order System</h2>
+      <p class="section-desc">A production-grade order processing system that uses every pattern we've covered. This is how real systems look.</p>
+    </div>
+
+    <div class="project-card">
+      <div class="project-title">🛒 OrderFlow Engine</div>
+      <p class="project-desc">An order processing system modelling Flipkart/Amazon's core flow: authentication, order creation, payment processing, notifications, and analytics — all using design patterns.</p>
+      <div>
+        <span class="tech-tag">Singleton → Config &amp; DB</span>
+        <span class="tech-tag">Factory → Payment providers</span>
+        <span class="tech-tag">Builder → Order construction</span>
+        <span class="tech-tag">Adapter → Analytics SDKs</span>
+        <span class="tech-tag">Facade → Order orchestration</span>
+        <span class="tech-tag">Observer → Event bus</span>
+        <span class="tech-tag">Strategy → Discounts</span>
+        <span class="tech-tag">Chain → Middleware</span>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+        <span class="code-lang">order-system.ts — Full System Integration</span>
+      </div>
+      <pre><span class="cmt">// ============================================================
+// OrderFlow Engine — uses ALL patterns in one cohesive system
+// ============================================================</span>
+
+<span class="cmt">// ── SINGLETON: App Config ──────────────────────────────────</span>
+<span class="kw">class</span> <span class="cls">AppConfig</span> {
+  <span class="kw">private static</span> instance: <span class="cls">AppConfig</span>;
+  <span class="kw">readonly</span> env: <span class="typ">string</span>;
+  <span class="kw">readonly</span> paymentGateway: <span class="typ">string</span>;
+  <span class="kw">readonly</span> analyticsProvider: <span class="typ">string</span>;
+
+  <span class="kw">private</span> <span class="fn">constructor</span>() {
+    <span class="kw">this</span>.env = process.env.NODE_ENV || <span class="str">"development"</span>;
+    <span class="kw">this</span>.paymentGateway = process.env.PAYMENT_GW || <span class="str">"razorpay"</span>;
+    <span class="kw">this</span>.analyticsProvider = process.env.ANALYTICS || <span class="str">"mixpanel"</span>;
+  }
+
+  <span class="kw">static</span> <span class="fn">getInstance</span>(): <span class="cls">AppConfig</span> {
+    <span class="kw">if</span> (!<span class="cls">AppConfig</span>.instance) <span class="cls">AppConfig</span>.instance = <span class="kw">new</span> <span class="cls">AppConfig</span>();
+    <span class="kw">return</span> <span class="cls">AppConfig</span>.instance;
+  }
+}
+
+<span class="cmt">// ── BUILDER: Order ─────────────────────────────────────────</span>
+<span class="kw">interface</span> <span class="cls">OrderItem</span> { productId: <span class="typ">string</span>; qty: <span class="typ">number</span>; price: <span class="typ">number</span>; }
+<span class="kw">interface</span> <span class="cls">Order</span> {
+  id: <span class="typ">string</span>; userId: <span class="typ">string</span>; items: <span class="cls">OrderItem</span>[];
+  shippingAddress: <span class="typ">string</span>; totalAmount: <span class="typ">number</span>; couponCode?: <span class="typ">string</span>;
+}
+
+<span class="kw">class</span> <span class="cls">OrderBuilder</span> {
+  <span class="kw">private</span> order: <span class="cls">Partial</span><<span class="cls">Order</span>> = { items: [] };
+
+  <span class="fn">forUser</span>(userId: <span class="typ">string</span>): <span class="kw">this</span> { <span class="kw">this</span>.order.userId = userId; <span class="kw">return this</span>; }
+  <span class="fn">addItem</span>(item: <span class="cls">OrderItem</span>): <span class="kw">this</span> { <span class="kw">this</span>.order.items!.<span class="fn">push</span>(item); <span class="kw">return this</span>; }
+  <span class="fn">shipTo</span>(address: <span class="typ">string</span>): <span class="kw">this</span> { <span class="kw">this</span>.order.shippingAddress = address; <span class="kw">return this</span>; }
+  <span class="fn">applyCoupon</span>(code: <span class="typ">string</span>): <span class="kw">this</span> { <span class="kw">this</span>.order.couponCode = code; <span class="kw">return this</span>; }
+
+  <span class="fn">build</span>(): <span class="cls">Order</span> {
+    <span class="kw">if</span> (!<span class="kw">this</span>.order.userId || !<span class="kw">this</span>.order.shippingAddress)
+      <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Order requires userId and shippingAddress"</span>);
+    <span class="kw">if</span> (<span class="kw">this</span>.order.items!.length === <span class="num">0</span>)
+      <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Order must have at least one item"</span>);
+
+    <span class="kw">this</span>.order.id = <span class="str">`ORD-${Date.now()}`</span>;
+    <span class="kw">this</span>.order.totalAmount = <span class="kw">this</span>.order.items!.<span class="fn">reduce</span>((sum, i) => sum + i.price * i.qty, <span class="num">0</span>);
+    <span class="kw">return this</span>.order <span class="kw">as</span> <span class="cls">Order</span>;
+  }
+}
+
+<span class="cmt">// ── FACTORY: Payment Gateway ───────────────────────────────</span>
+<span class="kw">interface</span> <span class="cls">PaymentGateway</span> {
+  <span class="fn">charge</span>(userId: <span class="typ">string</span>, amount: <span class="typ">number</span>): <span class="cls">Promise</span><<span class="typ">string</span>>;
+}
+
+<span class="kw">class</span> <span class="cls">RazorpayGateway</span> <span class="kw">implements</span> <span class="cls">PaymentGateway</span> {
+  <span class="kw">async</span> <span class="fn">charge</span>(userId: <span class="typ">string</span>, amount: <span class="typ">number</span>): <span class="cls">Promise</span><<span class="typ">string</span>> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`[Razorpay] Charging ₹${amount}`</span>);
+    <span class="kw">return</span> <span class="str">`rzp_${Date.now()}`</span>;
+  }
+}
+<span class="kw">class</span> <span class="cls">StripeGateway</span> <span class="kw">implements</span> <span class="cls">PaymentGateway</span> {
+  <span class="kw">async</span> <span class="fn">charge</span>(userId: <span class="typ">string</span>, amount: <span class="typ">number</span>): <span class="cls">Promise</span><<span class="typ">string</span>> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`[Stripe] Charging $${amount}`</span>);
+    <span class="kw">return</span> <span class="str">`pi_${Date.now()}`</span>;
+  }
+}
+
+<span class="kw">function</span> <span class="fn">createPaymentGateway</span>(type: <span class="typ">string</span>): <span class="cls">PaymentGateway</span> {
+  <span class="kw">if</span> (type === <span class="str">"stripe"</span>) <span class="kw">return new</span> <span class="cls">StripeGateway</span>();
+  <span class="kw">return new</span> <span class="cls">RazorpayGateway</span>(); <span class="cmt">// default</span>
+}
+
+<span class="cmt">// ── OBSERVER: Event Bus ────────────────────────────────────</span>
+<span class="kw">interface</span> <span class="cls">SystemEvents</span> {
+  <span class="str">"order:placed"</span>: <span class="cls">Order</span>;
+  <span class="str">"payment:completed"</span>: { orderId: <span class="typ">string</span>; txnId: <span class="typ">string</span> };
+  <span class="str">"order:failed"</span>: { orderId: <span class="typ">string</span>; reason: <span class="typ">string</span> };
+}
+
+<span class="kw">class</span> <span class="cls">EventBus</span> {
+  <span class="kw">private static</span> instance = <span class="kw">new</span> <span class="cls">EventBus</span>(); <span class="cmt">// Singleton + Observer</span>
+  <span class="kw">private</span> subs = <span class="kw">new</span> <span class="cls">Map</span><<span class="typ">string</span>, <span class="cls">Function</span>[]>();
+
+  <span class="kw">static</span> <span class="fn">get</span>() { <span class="kw">return this</span>.instance; }
+
+  <span class="fn">on</span><<span class="cls">K</span> <span class="kw">extends</span> <span class="kw">keyof</span> <span class="cls">SystemEvents</span>>(e: <span class="cls">K</span>, fn: (d: <span class="cls">SystemEvents</span>[<span class="cls">K</span>]) => <span class="typ">void</span>): <span class="typ">void</span> {
+    (<span class="kw">this</span>.subs.<span class="fn">get</span>(e <span class="kw">as</span> <span class="typ">string</span>) || <span class="kw">this</span>.subs.<span class="fn">set</span>(e <span class="kw">as</span> <span class="typ">string</span>, []).<span class="fn">get</span>(e <span class="kw">as</span> <span class="typ">string</span>)!).<span class="fn">push</span>(fn);
+  }
+
+  <span class="fn">emit</span><<span class="cls">K</span> <span class="kw">extends</span> <span class="kw">keyof</span> <span class="cls">SystemEvents</span>>(e: <span class="cls">K</span>, data: <span class="cls">SystemEvents</span>[<span class="cls">K</span>]): <span class="typ">void</span> {
+    <span class="kw">this</span>.subs.<span class="fn">get</span>(e <span class="kw">as</span> <span class="typ">string</span>)?.<span class="fn">forEach</span>(fn => <span class="fn">fn</span>(data));
+  }
+}
+
+<span class="cmt">// ── STRATEGY: Discounts ────────────────────────────────────</span>
+<span class="kw">interface</span> <span class="cls">DiscountStrategy</span> { <span class="fn">apply</span>(amount: <span class="typ">number</span>): <span class="typ">number</span>; }
+<span class="kw">class</span> <span class="cls">NoDiscount</span> <span class="kw">implements</span> <span class="cls">DiscountStrategy</span> { <span class="fn">apply</span>(a: <span class="typ">number</span>) { <span class="kw">return</span> a; } }
+<span class="kw">class</span> <span class="cls">CouponDiscount</span> <span class="kw">implements</span> <span class="cls">DiscountStrategy</span> {
+  <span class="kw">private</span> coupons: <span class="cls">Record</span><<span class="typ">string</span>, <span class="typ">number</span>> = { SAVE10: <span class="num">10</span>, SALE20: <span class="num">20</span>, FLAT50: <span class="num">50</span> };
+  <span class="kw">constructor</span>(<span class="kw">private</span> code: <span class="typ">string</span>) {}
+  <span class="fn">apply</span>(amount: <span class="typ">number</span>): <span class="typ">number</span> {
+    <span class="kw">const</span> pct = <span class="kw">this</span>.coupons[<span class="kw">this</span>.code] || <span class="num">0</span>;
+    <span class="kw">return</span> amount * (<span class="num">1</span> - pct / <span class="num">100</span>);
+  }
+}
+
+<span class="cmt">// ── FACADE: Order Orchestrator ─────────────────────────────</span>
+<span class="kw">class</span> <span class="cls">OrderService</span> {
+  <span class="kw">private</span> config = <span class="cls">AppConfig</span>.<span class="fn">getInstance</span>();
+  <span class="kw">private</span> gateway = <span class="fn">createPaymentGateway</span>(<span class="kw">this</span>.config.paymentGateway);
+  <span class="kw">private</span> events = <span class="cls">EventBus</span>.<span class="fn">get</span>();
+
+  <span class="kw">async</span> <span class="fn">placeOrder</span>(order: <span class="cls">Order</span>): <span class="cls">Promise</span><<span class="typ">void</span>> {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`\n🛒 Processing order ${order.id}...`</span>);
+
+    <span class="cmt">// Strategy: pick discount</span>
+    <span class="kw">const</span> discount: <span class="cls">DiscountStrategy</span> = order.couponCode
+      ? <span class="kw">new</span> <span class="cls">CouponDiscount</span>(order.couponCode)
+      : <span class="kw">new</span> <span class="cls">NoDiscount</span>();
+    <span class="kw">const</span> finalAmount = discount.<span class="fn">apply</span>(order.totalAmount);
+
+    <span class="kw">try</span> {
+      <span class="cmt">// Factory: payment gateway handles the charge</span>
+      <span class="kw">const</span> txnId = <span class="kw">await this</span>.gateway.<span class="fn">charge</span>(order.userId, finalAmount);
+
+      <span class="cmt">// Observer: broadcast success to all listeners</span>
+      <span class="kw">this</span>.events.<span class="fn">emit</span>(<span class="str">"order:placed"</span>, order);
+      <span class="kw">this</span>.events.<span class="fn">emit</span>(<span class="str">"payment:completed"</span>, { orderId: order.id, txnId });
+
+      <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`✅ Order ${order.id} complete! Txn: ${txnId}`</span>);
+    } <span class="kw">catch</span> (err: <span class="typ">unknown</span>) {
+      <span class="kw">const</span> reason = err <span class="kw">instanceof</span> <span class="cls">Error</span> ? err.message : <span class="str">"Unknown error"</span>;
+      <span class="kw">this</span>.events.<span class="fn">emit</span>(<span class="str">"order:failed"</span>, { orderId: order.id, reason });
+      <span class="kw">throw</span> err;
+    }
+  }
+}
+
+<span class="cmt">// ── WIRE IT ALL TOGETHER ────────────────────────────────────</span>
+<span class="kw">async function</span> <span class="fn">main</span>() {
+  <span class="kw">const</span> bus = <span class="cls">EventBus</span>.<span class="fn">get</span>();
+
+  <span class="cmt">// Register event listeners (Observer)</span>
+  bus.<span class="fn">on</span>(<span class="str">"order:placed"</span>, (order) =>
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`📦 Inventory: Reserve items for ${order.id}`</span>));
+  bus.<span class="fn">on</span>(<span class="str">"payment:completed"</span>, ({ orderId, txnId }) =>
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`📧 Email: Receipt for ${orderId}, txn ${txnId}`</span>));
+  bus.<span class="fn">on</span>(<span class="str">"payment:completed"</span>, ({ orderId }) =>
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`📱 Push: Your order ${orderId} is confirmed!`</span>));
+  bus.<span class="fn">on</span>(<span class="str">"order:failed"</span>, ({ orderId, reason }) =>
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">`🚨 Alert: Order ${orderId} failed: ${reason}`</span>));
+
+  <span class="cmt">// Build an order (Builder)</span>
+  <span class="kw">const</span> order = <span class="kw">new</span> <span class="cls">OrderBuilder</span>()
+    .<span class="fn">forUser</span>(<span class="str">"user_ravi"</span>)
+    .<span class="fn">addItem</span>({ productId: <span class="str">"LAPTOP-001"</span>, qty: <span class="num">1</span>, price: <span class="num">75000</span> })
+    .<span class="fn">addItem</span>({ productId: <span class="str">"MOUSE-002"</span>, qty: <span class="num">2</span>, price: <span class="num">1500</span> })
+    .<span class="fn">shipTo</span>(<span class="str">"101 MG Road, Bengaluru - 560001"</span>)
+    .<span class="fn">applyCoupon</span>(<span class="str">"SAVE10"</span>)
+    .<span class="fn">build</span>();
+
+  <span class="cmt">// Process via facade (Facade)</span>
+  <span class="kw">const</span> service = <span class="kw">new</span> <span class="cls">OrderService</span>();
+  <span class="kw">await</span> service.<span class="fn">placeOrder</span>(order);
+}
+
+<span class="fn">main</span>().<span class="fn">catch</span>(<span class="cls">console</span>.error);</pre>
+    </div>
+
+    <div class="insight">
+      <span class="insight-label">🏗️ Architecture Note</span>
+      Notice how each pattern has a <strong>single, clear responsibility</strong>. The OrderService (Facade) doesn't know about email sending — that's the Observer's job. The Builder doesn't know about payment — that's the Factory's job. This is the Open/Closed Principle: open for extension, closed for modification.
+    </div>
+  </div>
+</section>
+
+
+<!-- ===================== EXERCISES ===================== -->
+<section class="section" id="exercises">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">06 — Practice</span>
+      <h2 class="section-title">Build Muscle<br>Memory</h2>
+      <p class="section-desc">The only way to truly internalize patterns is to implement them yourself. Start with Easy, work up to Hard.</p>
+    </div>
+
+    <!-- Easy -->
+    <div class="exercise-card">
+      <span class="exercise-num">EXERCISE 01 — EASY</span>
+      <div class="exercise-title">🔐 Config Manager (Singleton)</div>
+      <p class="exercise-desc">Create a <code>ConfigManager</code> singleton that stores environment variables. It should have <code>get(key)</code> and <code>set(key, value)</code> methods. Verify that two instances always refer to the same underlying config object.</p>
+      <span class="difficulty diff-easy">● Easy</span>
+      <button class="hint-toggle" onclick="toggleHint(this)">Show Hint</button>
+      <div class="hint-content">
+        Think about: private constructor, static instance property, static <code>getInstance()</code> method. Test it with <code>ConfigManager.getInstance() === ConfigManager.getInstance()</code>.
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <span class="exercise-num">EXERCISE 02 — EASY</span>
+      <div class="exercise-title">🍕 Pizza Builder</div>
+      <p class="exercise-desc">Build a <code>PizzaBuilder</code> with methods: <code>size("small"|"medium"|"large")</code>, <code>crust("thin"|"thick")</code>, <code>addTopping(name)</code>, <code>extraCheese()</code>, <code>build()</code>. The <code>build()</code> method should throw if no size is set.</p>
+      <span class="difficulty diff-easy">● Easy</span>
+      <button class="hint-toggle" onclick="toggleHint(this)">Show Hint</button>
+      <div class="hint-content">
+        Keep a <code>private pizza: Partial&lt;Pizza&gt;</code> object. Each method sets a field and returns <code>this</code>. <code>build()</code> validates and returns the completed object as <code>Pizza</code>.
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <span class="exercise-num">EXERCISE 03 — MEDIUM</span>
+      <div class="exercise-title">🚗 Transport Factory</div>
+      <p class="exercise-desc">Create a <code>TransportFactory</code> that creates <code>Car</code>, <code>Bike</code>, and <code>Truck</code> objects based on a string type. All implement a <code>Transport</code> interface with <code>move(distance: number): string</code> and <code>getCostPerKm(): number</code>. Add a <code>TripPlanner</code> class that accepts any <code>Transport</code> and calculates total trip cost.</p>
+      <span class="difficulty diff-med">● Medium</span>
+      <button class="hint-toggle" onclick="toggleHint(this)">Show Hint</button>
+      <div class="hint-content">
+        Factory function returns a <code>Transport</code> interface type. TripPlanner takes <code>Transport</code> in its constructor (dependency injection). This tests both Factory and Polymorphism.
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <span class="exercise-num">EXERCISE 04 — MEDIUM</span>
+      <div class="exercise-title">📡 Typed Event System (Observer)</div>
+      <p class="exercise-desc">Build a generic, strongly-typed <code>EventEmitter&lt;T&gt;</code> class. Define a <code>ChatEvents</code> interface with events: <code>"message:sent"</code>, <code>"user:joined"</code>, <code>"user:left"</code>. Wire up 3 handlers for different events and prove type safety by attempting to emit a non-existent event (should give a TypeScript error).</p>
+      <span class="difficulty diff-med">● Medium</span>
+      <button class="hint-toggle" onclick="toggleHint(this)">Show Hint</button>
+      <div class="hint-content">
+        Use <code>keyof T</code> to constrain event names. Store handlers as <code>Map&lt;string, Set&lt;Function&gt;&gt;</code>. The generic parameter <code>K extends keyof T</code> on both <code>on()</code> and <code>emit()</code> ensures type safety end-to-end.
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <span class="exercise-num">EXERCISE 05 — MEDIUM</span>
+      <div class="exercise-title">🔌 Third-Party SMS Adapter</div>
+      <p class="exercise-desc">You have an internal <code>MessageSender</code> interface with <code>send(to: string, text: string): void</code>. Two external SDKs: <code>TwilioSDK</code> (which uses <code>createMessage(phone, body, from)</code>) and <code>MSG91SDK</code> (which uses <code>sendSMS(mobile, message, senderId)</code>). Write adapters for both and a <code>NotificationService</code> that uses only <code>MessageSender</code>.</p>
+      <span class="difficulty diff-med">● Medium</span>
+      <button class="hint-toggle" onclick="toggleHint(this)">Show Hint</button>
+      <div class="hint-content">
+        Each adapter implements <code>MessageSender</code> and holds a reference to the SDK. The adapter's <code>send()</code> translates parameters and calls the SDK's native method.
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <span class="exercise-num">EXERCISE 06 — HARD</span>
+      <div class="exercise-title">🏦 Banking System (All Patterns)</div>
+      <p class="exercise-desc">Build a mini banking system combining: <strong>Singleton</strong> (database), <strong>Builder</strong> (create account/transaction), <strong>Factory</strong> (account types: savings, current, FD), <strong>Decorator</strong> (add features: overdraft protection, interest calculation), <strong>Observer</strong> (fraud alerts, statement emails on transactions), <strong>Strategy</strong> (interest calculation varies by account type), <strong>Chain of Responsibility</strong> (transaction validation: amount check → balance check → daily limit check → fraud check).</p>
+      <span class="difficulty diff-hard">● Hard</span>
+      <button class="hint-toggle" onclick="toggleHint(this)">Show Hint</button>
+      <div class="hint-content">
+        Start with the domain model (Account, Transaction). Add the Chain for validation. Add Strategy for interest. Add Observer for notifications. Use Factory to create account types. Wrap accounts with Decorator to add features. Tie together with a Facade <code>BankingService</code>. Build incrementally — don't try to do it all at once!
+      </div>
+    </div>
+
+    <div class="exercise-card">
+      <span class="exercise-num">EXERCISE 07 — HARD</span>
+      <div class="exercise-title">🎬 Video Streaming Platform</div>
+      <p class="exercise-desc">Model a simplified Netflix-like system: <strong>Singleton</strong> (content catalog cache), <strong>Factory</strong> (create different content types: Movie, Series, Documentary), <strong>Builder</strong> (construct user watch sessions), <strong>Decorator</strong> (add subtitle support, HD quality, download capability to content), <strong>Strategy</strong> (recommendation algorithm: trending, personalized, genre-based), <strong>Observer</strong> (update watch history, send continue-watching reminders), <strong>Facade</strong> (StreamingService: one method to start playing given a contentId and userId).</p>
+      <span class="difficulty diff-hard">● Hard</span>
+      <button class="hint-toggle" onclick="toggleHint(this)">Show Hint</button>
+      <div class="hint-content">
+        Focus on clean interfaces first. The <code>Content</code> interface should have <code>play(userId)</code>, <code>getMetadata()</code>. Decorators add capabilities without changing the core interface. The RecommendationEngine takes a Strategy. The WatchSession is built by a Builder. The EventBus handles history and reminders.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>TypeScript Design Patterns — Senior Engineer's Guide</p>
+    <p style="margin-top:8px;font-size:11px;">OOP · Creational · Structural · Behavioral · Project · Exercises</p>
+  </div>
+</footer>
+
+<script>
+  function toggleHint(btn) {
+    const hint = btn.nextElementSibling;
+    hint.classList.toggle('open');
+    btn.textContent = hint.classList.contains('open') ? 'Hide Hint' : 'Show Hint';
+  }
+
+  // Smooth scroll for nav pills
+  document.querySelectorAll('.nav-pill').forEach(pill => {
+    pill.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = document.querySelector(pill.getAttribute('href'));
+      target?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // Fade in sections on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.concept-card, .exercise-card, .project-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(16px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
